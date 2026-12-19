@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ZXY AI</title>
+<meta name="theme-color" content="#0a0618">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+:root{--a:#a21cff;--b:#d946ef;--bg:#0a0618;--glass:rgba(24,10,52,.72);--t:#f6f1ff;--m:#c3b2ee;--g1:#9333ea;--g2:#d946ef;--blend:multiply;--bgimg:none}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:Nunito,"Segoe UI",system-ui,sans-serif;color:var(--t);background:var(--bgimg),var(--bg);display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+
+/* Hero: foto karakter + efek neon */
+.hero{position:fixed;inset:0;z-index:0;display:none;isolation:isolate;
+ background:radial-gradient(circle at 75% 8%,var(--g2),transparent 55%),radial-gradient(circle at 15% 55%,var(--g1),transparent 60%),linear-gradient(160deg,var(--g1),var(--g2))}
+body[data-hero="1"] .hero{display:block}
+.hero::before{content:"";position:absolute;inset:0;background:url(bg.jpg) center top/cover no-repeat;mix-blend-mode:var(--blend);filter:brightness(1.12) saturate(1.25)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(10,4,30,.25),rgba(10,4,30,0) 30%,rgba(10,4,30,.55) 75%,rgba(10,4,30,.9))}
+body:not([data-view="chat"]) .hero{opacity:.22}
+body[data-view="tema"] .hero{opacity:.7}
+.art{position:absolute;left:50%;top:41%;transform:translate(-50%,-50%) rotate(-7deg) skewX(-8deg);font-family:"Permanent Marker","Impact",sans-serif;font-size:clamp(70px,24vw,130px);line-height:.9;white-space:nowrap;
+ background:linear-gradient(180deg,#c084fc,#7c3aed 60%,#5b21b6);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px #2e1065;filter:drop-shadow(0 0 14px rgba(168,85,247,.9))}
+body:not([data-view="chat"]) .art{display:none}
+
+header,main,nav{position:relative;z-index:2}
+header{display:flex;align-items:center;gap:11px;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px;background:linear-gradient(var(--glass),transparent)}
+.av{width:46px;height:46px;border-radius:50%;border:2px solid var(--a);background:url(bg.jpg) 50% 8%/300% no-repeat,var(--g1);box-shadow:0 0 12px var(--a);flex:none}
+header h1{font-size:19px;font-weight:800;display:flex;align-items:center;gap:6px}
+.vf{width:18px;height:18px;border-radius:50%;background:var(--a);color:#fff;font-size:11px;display:grid;place-items:center}
+header small{color:var(--m);display:flex;align-items:center;gap:6px;font-size:13px}
+header small i{width:9px;height:9px;border-radius:50%;background:#22c55e}
+.sp{flex:1}
+.ib{width:42px;height:42px;border-radius:50%;border:1px solid color-mix(in srgb,var(--a) 55%,transparent);background:var(--glass);backdrop-filter:blur(10px);font-size:18px;display:grid;place-items:center}
+.ib.on{background:linear-gradient(135deg,var(--a),var(--b));color:#fff}
+#menu{position:absolute;right:14px;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:20;background:var(--glass);backdrop-filter:blur(14px);border:1px solid var(--a);border-radius:14px;padding:6px;display:none}
+#menu.show{display:block}
+#menu button{display:block;width:100%;text-align:left;background:none;border:0;padding:10px 14px;border-radius:10px}
+#menu button:hover{background:color-mix(in srgb,var(--a) 30%,transparent)}
+
+main{flex:1;min-height:0}
+.view{display:none;height:100%;overflow-y:auto}
+body[data-view="chat"] #v-chat{display:flex;flex-direction:column;overflow:hidden}
+body[data-view="riwayat"] #v-riwayat,body[data-view="tema"] #v-tema,body[data-view="set"] #v-set{display:block;padding:8px 14px 20px}
+
+#chat{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+.msg{max-width:82%;padding:10px 14px;border-radius:18px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word;font-size:15.5px;font-weight:600}
+.msg time{display:block;text-align:right;font-size:11px;color:var(--m);margin-top:3px;font-weight:500}
+.bot{align-self:flex-start;background:var(--glass);backdrop-filter:blur(10px);border:1px solid color-mix(in srgb,var(--a) 45%,transparent);border-bottom-left-radius:5px}
+.me{align-self:flex-end;color:#fff;background:linear-gradient(135deg,var(--a),var(--b));border-bottom-right-radius:5px}
+.me time{color:#ffffffcc}
+.pill{align-self:center;font-size:13px;padding:7px 14px;border-radius:20px;background:var(--glass);border:1px solid color-mix(in srgb,var(--a) 40%,transparent);color:var(--m)}
+.err{align-self:center;color:#fecaca;background:rgba(127,29,29,.7);font-size:13px;padding:8px 14px;border-radius:12px}
+.typing span{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--m);animation:b 1s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+
+.quick{display:flex;gap:8px;padding:6px 12px;justify-content:center}
+.quick button{flex:1;max-width:130px;padding:9px 6px;border-radius:16px;background:var(--glass);backdrop-filter:blur(10px);border:1px solid color-mix(in srgb,var(--a) 50%,transparent);font-weight:700;font-size:14px}
+.quick button.on{background:linear-gradient(135deg,var(--a),var(--b));color:#fff}
+form{display:flex;gap:8px;align-items:flex-end;padding:6px 12px 10px}
+textarea{flex:1;resize:none;max-height:110px;padding:12px 16px;border-radius:24px;border:1px solid color-mix(in srgb,var(--a) 60%,transparent);background:var(--glass);backdrop-filter:blur(10px);color:var(--t);font:inherit;font-weight:600;outline:none}
+textarea:focus{border-color:var(--a);box-shadow:0 0 0 2px color-mix(in srgb,var(--a) 40%,transparent)}
+#plus,#mic,#send{width:46px;height:46px;font-size:22px;border:0;background:linear-gradient(135deg,var(--a),var(--b));color:#fff}
+
+nav{display:flex;background:var(--glass);backdrop-filter:blur(16px);border-top:1px solid color-mix(in srgb,var(--a) 40%,transparent);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;background:none;border:0;padding:9px 0 8px;font-size:12px;font-weight:700;color:var(--m);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button span{font-size:22px}
+nav button.on{color:var(--a)}
+
+.card{background:var(--glass);backdrop-filter:blur(12px);border:1px solid color-mix(in srgb,var(--a) 45%,transparent);border-radius:20px;padding:14px;margin-bottom:12px}
+h2{font-size:18px;margin:6px 0 12px;display:flex;align-items:center;gap:8px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.th{background:none;border:0;text-align:center;font-size:13px;font-weight:700}
+.th div{height:62px;border-radius:14px;border:2px solid #ffffff33;margin-bottom:5px;position:relative}
+.th.on div{border-color:#fff;box-shadow:0 0 12px var(--a)}
+.th.on div::after{content:"✓";position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;background:var(--a);color:#fff;display:grid;place-items:center;font-size:12px}
+.row{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.row small{color:var(--m);display:block}
+.sw{appearance:none;width:52px;height:30px;border-radius:20px;background:#6b7280;position:relative;border:0;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.sw:checked{background:var(--a)}.sw:checked::after{left:25px}
+.save{width:100%;padding:14px;border-radius:24px;border:0;font-weight:800;font-size:16px;color:#fff;background:linear-gradient(135deg,var(--a),var(--b))}
+.hist{display:flex;align-items:center;gap:10px;cursor:pointer}
+.hist b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist div{flex:1;min-width:0}.hist small{color:var(--m)}
+.hist button{background:none;border:0;font-size:18px}
+.empty{text-align:center;color:var(--m);padding:30px 10px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--a);color:#fff;padding:10px 18px;border-radius:20px;z-index:30;display:none;font-weight:700}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body data-view="chat" data-hero="1">
+<div class="hero"><div class="art">ZXY AI</div></div>
+
+<header>
+  <div class="av"></div>
+  <div><h1>ZXY AI <span class="vf">✓</span></h1><small><i></i><span id="status">Online</span></small></div>
+  <div class="sp"></div>
+  <button class="ib" id="callTop" title="Telepon">📞</button>
+  <button class="ib" id="gear" title="Pengaturan">⚙️</button>
+  <button class="ib" id="dots" title="Menu">⋮</button>
+</header>
+<div id="menu"><button id="newc">➕ Chat baru</button><button id="delc">🗑️ Hapus chat ini</button></div>
+
+<main>
+  <section class="view" id="v-chat">
+    <div id="chat" aria-live="polite"></div>
+    <div class="quick">
+      <button id="qVoice">🎤 Voice</button>
+      <button id="qCall">📞 Telepon</button>
+      <button id="qFile">📁 File</button>
+    </div>
+    <form id="f">
+      <button type="button" class="ib" id="plus" title="Lampirkan file">+</button>
+      <textarea id="in" rows="1" placeholder="Ketik pesan..."></textarea>
+      <button type="button" class="ib" id="mic" title="Bicara">🎤</button>
+      <button class="ib" id="send" title="Kirim" style="display:none">➤</button>
+    </form>
+    <input type="file" id="file" hidden accept=".txt,.md,.csv,.json,.js,.py,.html,.css,.xml,.log">
+  </section>
+
+  <section class="view" id="v-riwayat">
+    <h2>🕘 Riwayat Chat</h2>
+    <div id="hlist"></div>
+  </section>
+
+  <section class="view" id="v-tema">
+    <div class="card"><h2>🎨 Tema Warna</h2><div class="grid" id="tgrid"></div></div>
+  </section>
+
+  <section class="view" id="v-set">
+    <div class="card row"><div class="av"></div><div style="flex:1"><h1 style="font-size:22px">ZXY AI ✓</h1><small>Versi 1.0.0</small></div></div>
+    <div class="card row"><div><b>🔊 Suara Jawaban AI</b><small>Aktifkan suara saat AI menjawab.</small></div><input type="checkbox" class="sw" id="sVoice"></div>
+    <div class="card row"><div><b>🎤 Voice Input</b><small>Bicara langsung dengan ZXY AI.</small></div><input type="checkbox" class="sw" id="sMic"></div>
+    <div class="card"><b>🧠 Kepribadian AI</b><small style="color:var(--m);display:block;margin:2px 0 8px">Contoh: Kamu santai, suka bercanda, dan memanggil aku "bro".</small>
+      <textarea id="sPersona" rows="3" style="width:100%" maxlength="400"></textarea></div>
+    <button class="save" id="saveBtn">💾 Simpan Pengaturan</button>
+  </section>
+</main>
+
+<nav>
+  <button data-v="chat"><span>🏠</span>Chat</button>
+  <button data-v="riwayat"><span>🕘</span>Riwayat</button>
+  <button data-v="tema"><span>🎨</span>Tema</button>
+  <button data-v="set"><span>⚙️</span>Pengaturan</button>
+</nav>
+<div id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const chat=$('chat'),inp=$('in');
+const store={
+  get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+const DARK={t:'#f6f1ff',m:'#c3b2ee',glass:'rgba(24,10,52,.72)'};
+const THEMES={
+ 'ungu-biru':{n:'Ungu & Biru',a:'#7c3aed',b:'#3b82f6',g1:'#7c3aed',g2:'#2563eb',bg:'#0a0618',hero:1,sw:'linear-gradient(135deg,#7c3aed,#3b82f6)'},
+ 'ungu-neon':{n:'Ungu Neon',a:'#a21cff',b:'#d946ef',g1:'#9333ea',g2:'#d946ef',bg:'#0a0618',hero:1,sw:'linear-gradient(135deg,#6d28d9,#d946ef)'},
+ 'ungu-dark':{n:'Ungu Dark',a:'#6d28d9',b:'#4c1d95',g1:'#4c1d95',g2:'#1e1b4b',bg:'#07040f',hero:1,sw:'linear-gradient(135deg,#2e1065,#6d28d9)'},
+ 'biru-dark':{n:'Biru Dark',a:'#2563eb',b:'#1e3a8a',g1:'#1e40af',g2:'#0b1d4d',bg:'#030a1c',hero:1,glass:'rgba(6,20,52,.75)',sw:'linear-gradient(135deg,#0b1d4d,#2563eb)'},
+ 'biru-neon':{n:'Biru Neon',a:'#06b6d4',b:'#2563eb',g1:'#22d3ee',g2:'#2563eb',bg:'#031422',hero:1,glass:'rgba(4,24,48,.72)',sw:'linear-gradient(135deg,#22d3ee,#2563eb)'},
+ 'biru-pink':{n:'Biru Pink Neon',a:'#ec4899',b:'#8b5cf6',g1:'#f472b6',g2:'#6366f1',bg:'#150616',hero:1,glass:'rgba(46,10,52,.72)',sw:'linear-gradient(135deg,#6366f1,#f472b6)'},
+ 'matrix':{n:'Hijau Matrix',a:'#22c55e',b:'#15803d',bg:'#010a03',hero:0,glass:'rgba(2,26,10,.8)',img:'repeating-linear-gradient(90deg,rgba(34,197,94,.18) 0 2px,transparent 2px 14px)',sw:'repeating-linear-gradient(90deg,#22c55e 0 2px,#052e16 2px 7px)'},
+ 'hitam':{n:'Hitam Polos',a:'#8b8b95',b:'#52525b',bg:'#000',hero:0,glass:'rgba(24,24,27,.85)',sw:'#000'},
+ 'putih':{n:'Putih Polos',a:'#7c3aed',b:'#c026d3',bg:'#fff',hero:0,t:'#1a1033',m:'#6b5b95',glass:'rgba(245,240,255,.92)',sw:'#fff'},
+ 'oren':{n:'Oren Putih',a:'#f97316',b:'#ef4444',bg:'#fff7ed',hero:0,t:'#3b1a05',m:'#9a5b2c',glass:'rgba(255,255,255,.9)',sw:'linear-gradient(135deg,#fff,#fdba74,#f97316)'},
+ 'foto':{n:'Foto Anime',a:'#a78bfa',b:'#7c3aed',g1:'#d4d4d8',g2:'#a1a1aa',bg:'#18181b',hero:1,blend:'normal',sw:'url(bg.jpg) 50% 12%/220% no-repeat #888'}
+};
+let S=store.get('zxy_sessions',[]);
+let cur=S.find(s=>s.id===store.get('zxy_cur',0))||null;
+let cfg=Object.assign({theme:'ungu-neon',voice:false,mic:true,persona:''},store.get('zxy_cfg',{}));
+let busy=false,callOn=false,speaking=false,rec=null;
+
+const time=()=>new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',1800)}
+function persist(){store.set('zxy_sessions',S);store.set('zxy_cur',cur?cur.id:0)}
+
+/* Tema */
+function applyTheme(k){
+  const t=THEMES[k]||THEMES['ungu-neon'],s=document.body.style,u=Object.assign({},DARK,t);
+  s.setProperty('--a',u.a);s.setProperty('--b',u.b);s.setProperty('--bg',u.bg);
+  s.setProperty('--t',u.t);s.setProperty('--m',u.m);s.setProperty('--glass',u.glass);
+  s.setProperty('--g1',u.g1||u.a);s.setProperty('--g2',u.g2||u.b);
+  s.setProperty('--blend',u.blend||'multiply');s.setProperty('--bgimg',u.img||'none');
+  document.body.dataset.hero=t.hero?1:0;
+  document.querySelector('meta[name=theme-color]').content=u.bg;
+}
+function buildThemes(){
+  const g=$('tgrid');g.innerHTML='';
+  Object.entries(THEMES).forEach(([k,t])=>{
+    const b=document.createElement('button');b.className='th'+(k===cfg.theme?' on':'');
+    b.innerHTML='<div style="background:'+t.sw+'"></div>'+t.n;
+    b.onclick=()=>{cfg.theme=k;store.set('zxy_cfg',cfg);applyTheme(k);buildThemes();toast('Tema: '+t.n)};
+    g.append(b);
+  });
+}
+
+/* Chat */
+function add(role,text,t){
+  const d=document.createElement('div');d.className='msg '+(role==='user'?'me':'bot');
+  d.append(text);const tm=document.createElement('time');tm.textContent=t||time();d.append(tm);
+  chat.append(d);chat.scrollTop=chat.scrollHeight;return d;
+}
+function note(text){const d=document.createElement('div');d.className='err';d.textContent=text;chat.append(d);chat.scrollTop=chat.scrollHeight}
+function render(){
+  chat.innerHTML='';
+  const m=cur?cur.msgs:[];
+  if(!m.length)add('assistant','Halo, aku ZXY AI! 👋\nAda yang bisa aku bantu?');
+  m.forEach(x=>add(x.role,x.content,x.t));
+  if(m.length){const p=document.createElement('div');p.className='pill';p.textContent='🕘 Riwayat chat tersimpan ✓';chat.append(p)}
+}
+function speak(t,cb){
+  if(!(cfg.voice||callOn)||!window.speechSynthesis){cb&&cb();return}
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.slice(0,600));u.lang='id-ID';speaking=true;
+  u.onend=u.onerror=()=>{speaking=false;cb&&cb()};speechSynthesis.speak(u);
+}
+async function send(text){
+  if(busy||!text.trim())return;
+  busy=true;
+  if(!cur){cur={id:Date.now(),title:text.slice(0,40),msgs:[]};S.unshift(cur)}
+  cur.msgs.push({role:'user',content:text,t:time()});persist();render();
+  const ty=document.createElement('div');ty.className='msg bot typing';ty.innerHTML='<span></span><span></span><span></span>';
+  chat.append(ty);chat.scrollTop=chat.scrollHeight;$('status').textContent='Mengetik...';
+  let reply=null;
+  try{
+    const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({system:cfg.persona,messages:cur.msgs.map(({role,content})=>({role,content}))})});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.error||'Server error');
+    reply=d.reply;cur.msgs.push({role:'assistant',content:reply,t:time()});persist();
+  }catch(e){note('Gagal: '+e.message)}
+  render();$('status').textContent='Online';busy=false;
+  if(reply)speak(reply,()=>{if(callOn)listen()});else if(callOn)listen();
+}
+$('f').addEventListener('submit',e=>{e.preventDefault();const v=inp.value;inp.value='';inp.style.height='auto';toggleSend();send(v)});
+inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('f').requestSubmit()}});
+inp.addEventListener('input',()=>{inp.style.height='auto';inp.style.height=inp.scrollHeight+'px';toggleSend()});
+function toggleSend(){const has=inp.value.trim().length>0;$('send').style.display=has?'grid':'none';$('mic').style.display=has||!cfg.mic?'none':'grid'}
+
+/* Suara */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function listen(once){
+  if(!SR)return note('Browser ini belum mendukung voice. Pakai Chrome.');
+  if(busy||speaking)return;
+  try{rec&&rec.abort()}catch(e){}
+  rec=new SR();rec.lang='id-ID';
+  rec.onresult=e=>send(e.results[0][0].transcript);
+  rec.onerror=ev=>{if(ev.error==='not-allowed'){callOn=false;setCall();note('Izin mikrofon ditolak. Aktifkan di pengaturan browser.')}};
+  rec.onend=()=>{if(callOn&&!busy&&!speaking)setTimeout(()=>listen(),400)};
+  try{rec.start();$('status').textContent='Mendengarkan...'}catch(e){}
+}
+function setCall(){
+  $('qCall').classList.toggle('on',callOn);$('callTop').classList.toggle('on',callOn);
+  if(!callOn){try{rec&&rec.abort()}catch(e){}speechSynthesis&&speechSynthesis.cancel();speaking=false;$('status').textContent='Online'}
+}
+function toggleCall(){setView('chat');callOn=!callOn;setCall();if(callOn){toast('Telepon aktif, silakan bicara');listen()}else toast('Telepon selesai')}
+$('qCall').onclick=$('callTop').onclick=toggleCall;
+$('qVoice').onclick=$('mic').onclick=()=>listen(true);
+
+/* File */
+const pick=()=>$('file').click();
+$('plus').onclick=$('qFile').onclick=pick;
+$('file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  const txt=(await f.text()).slice(0,6000);
+  inp.value='[File: '+f.name+']\n'+txt+'\n\n'+inp.value;inp.dispatchEvent(new Event('input'));inp.focus();e.target.value='';
+  toast('File dilampirkan');
+};
+
+/* Riwayat */
+function buildHist(){
+  const l=$('hlist');l.innerHTML='';
+  if(!S.length){l.innerHTML='<div class="empty">Belum ada riwayat. Mulai ngobrol dulu!</div>';return}
+  S.forEach(s=>{
+    const c=document.createElement('div');c.className='card hist';
+    c.innerHTML='<div><b></b><small></small></div><button title="Hapus">🗑️</button>';
+    c.querySelector('b').textContent=s.title;
+    c.querySelector('small').textContent=s.msgs.length+' pesan';
+    c.onclick=()=>{cur=s;persist();render();setView('chat')};
+    c.querySelector('button').onclick=ev=>{ev.stopPropagation();S=S.filter(x=>x!==s);if(cur===s)cur=null;persist();buildHist();render()};
+    l.append(c);
+  });
+}
+
+/* Navigasi */
+function setView(v){
+  document.body.dataset.view=v;
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  if(v==='riwayat')buildHist();if(v==='tema')buildThemes();
+  if(v==='set'){$('sVoice').checked=cfg.voice;$('sMic').checked=cfg.mic;$('sPersona').value=cfg.persona}
+  $('menu').classList.remove('show');
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+$('gear').onclick=()=>setView('set');
+$('dots').onclick=()=>$('menu').classList.toggle('show');
+$('newc').onclick=()=>{cur=null;persist();render();setView('chat')};
+$('delc').onclick=()=>{if(cur&&confirm('Hapus chat ini?')){S=S.filter(x=>x!==cur);cur=null;persist();render()}$('menu').classList.remove('show')};
+$('saveBtn').onclick=()=>{
+  cfg.voice=$('sVoice').checked;cfg.mic=$('sMic').checked;cfg.persona=$('sPersona').value.trim();
+  store.set('zxy_cfg',cfg);toggleSend();toast('Pengaturan disimpan ✓');
+};
+
+applyTheme(cfg.theme);render();setView('chat');toggleSend();
+</script>
+</body>
+</html>
